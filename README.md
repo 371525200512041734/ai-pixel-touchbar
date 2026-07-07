@@ -60,10 +60,11 @@ Install MTMR:
 brew install --cask mtmr
 ```
 
-Generate the MTMR preset:
+Generate the MTMR preset and install the background refresher:
 
 ```bash
 ./install_mtmr_config.py
+./install_launch_agent.py
 open -a MTMR
 ```
 
@@ -73,7 +74,7 @@ The preset is written to:
 ~/Library/Application Support/MTMR/items.json
 ```
 
-MTMR refreshes `mtmr_ai_pixel.sh` every 60 seconds.
+The LaunchAgent refreshes the API cache every 60 seconds. MTMR also refreshes every 60 seconds, but it only reads the local cache file, so slow API responses should not make the Touch Bar show `error`.
 
 If macOS blocks MTMR on first launch, open it once from Finder or run:
 
