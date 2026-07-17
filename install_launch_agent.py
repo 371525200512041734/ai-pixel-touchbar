@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -14,19 +15,22 @@ LABEL = "com.doramiy.ai-pixel-touchbar-refresh"
 
 def main() -> None:
     repo_dir = Path(__file__).resolve().parent
+    runtime_dir = Path.home() / ".local/share/ai-pixel-touchbar"
     wrapper_path = Path.home() / ".local/bin/ai-pixel-touchbar-refresh"
     plist_path = Path.home() / "Library/LaunchAgents" / f"{LABEL}.plist"
     log_path = Path.home() / "Library/Logs"
 
+    runtime_dir.mkdir(parents=True, exist_ok=True)
     wrapper_path.parent.mkdir(parents=True, exist_ok=True)
     plist_path.parent.mkdir(parents=True, exist_ok=True)
     log_path.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(repo_dir / "ai_pixel_touchbar.py", runtime_dir / "ai_pixel_touchbar.py")
 
     wrapper_path.write_text(
         "#!/bin/zsh\n"
         "set -euo pipefail\n"
         "PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin\n"
-        f'export AI_PIXEL_TOUCHBAR_DIR="{repo_dir}"\n'
+        f'export AI_PIXEL_TOUCHBAR_DIR="{runtime_dir}"\n'
         'cache_dir="$HOME/Library/Caches/ai-pixel-touchbar"\n'
         'cache_file="$cache_dir/mtmr-summary.txt"\n'
         'mkdir -p "$cache_dir"\n'
@@ -56,14 +60,14 @@ def main() -> None:
   <key>EnvironmentVariables</key>
   <dict>
     <key>AI_PIXEL_TOUCHBAR_DIR</key>
-    <string>{escape(str(repo_dir))}</string>
+    <string>{escape(str(runtime_dir))}</string>
   </dict>
   <key>StartInterval</key>
   <integer>60</integer>
   <key>RunAtLoad</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>{escape(str(log_path / "ai-pixel-touchbar-refresh.out.log"))}</string>
+  <string>/dev/null</string>
   <key>StandardErrorPath</key>
   <string>{escape(str(log_path / "ai-pixel-touchbar-refresh.err.log"))}</string>
 </dict>
@@ -79,6 +83,7 @@ def main() -> None:
 
     print(f"Installed LaunchAgent: {plist_path}")
     print(f"Installed wrapper: {wrapper_path}")
+    print(f"Installed runtime: {runtime_dir}")
     print("Cache refresh interval: 60 seconds")
 
 
